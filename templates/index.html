@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4 align-items-stretch">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h1 class="h5 mb-3">Dashboard</h1>
+        <div class="d-flex gap-4 mb-3">
+          <div><div class="h3 mb-0">${{ '%.2f'|format(total_maint_cost) }}</div><div class="text-muted small">Total maintenance spend</div></div>
+          <div><div class="h3 mb-0">{{ maint_count }}</div><div class="text-muted small">Maintenance entries</div></div>
+          <div><div class="h3 mb-0">{{ event_count }}</div><div class="text-muted small">Events logged</div></div>
+        </div>
+        <h2 class="h6">Monthly maintenance spend</h2>
+        <canvas id="mChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Quick links</h2>
+        <a class="btn btn-primary me-2" href="{{ url_for('maintenance_new') }}">Add maintenance</a>
+        <a class="btn btn-outline-primary me-2" href="{{ url_for('events_new') }}">Add event</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('profile') }}">Edit profile</a>
+        <hr>
+        <p class="small text-muted">Tip: attach receipts/photos to maintenance and events. Gallery is for standalone car photos.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const labels = {{ monthly_labels|tojson }};
+const values = {{ monthly_values|tojson }};
+if (labels.length) {
+  new Chart(document.getElementById('mChart').getContext('2d'), {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'USD', data: values, tension: 0.2, fill: false }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+} else {
+  document.getElementById('mChart').replaceWith(Object.assign(document.createElement('div'), {innerText:'No data yet.'}));
+}
+</script>
+{% endblock %}
