@@ -9,7 +9,18 @@ BASE_DIR = pathlib.Path(__file__).resolve().parent
 UPLOAD_DIR = pathlib.Path(os.getenv("UPLOAD_DIR", str(BASE_DIR / "uploads")))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///car_maint.db")
+import os
+
+# Get DB URL from environment variable, default to SQLite for local dev
+db_url = os.getenv("DATABASE_URL", "sqlite:///car_maint.db")
+
+# Render’s Postgres URLs start with postgres:// but SQLAlchemy needs postgresql://
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = db_url
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret")
 app.config["UPLOAD_FOLDER"] = str(UPLOAD_DIR)
